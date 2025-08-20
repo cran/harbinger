@@ -1,6 +1,6 @@
-5ad89d493d15e055060bf4cdf71d05d2 *DESCRIPTION
+234a156c52689ef0d58a31220fbb554e *DESCRIPTION
 5da8984717eda274a8be29b2b5fb6f5b *LICENSE
-3aad6694a5daf6f40d1952e3cec0b8ef *NAMESPACE
+bc7d97da7f49fcb12153273a6a164627 *NAMESPACE
 5de599b3a828b8cbb6b625d314ef9bdd *R/data.R
 d4b1b9b2ed2a3bd10b868b313cd4c901 *R/globals.R
 bf99aa4750dbd403532cba4f03a56856 *R/han_autoencoder.R
@@ -19,8 +19,8 @@ c0f58ff1cde2247d72e124e009e6846e *R/hanr_fft_sma.R
 e8d19cf870c8947a6ef641176bdf7bbe *R/hanr_garch.R
 143ac2b185f7d57cc9d731995bd48431 *R/hanr_hist.R
 13dd76164176f656fffc0aa64b63d0b9 *R/hanr_ml.R
-ae381fcee85727c9c18af70f6f793ccb *R/hanr_red.R
 510fb8c6e079f43f5250f65ae8062250 *R/hanr_remd.R
+d5763e84fbb7f130f34cfb3b8b00d64a *R/hanr_rtad.R
 e3d606464c3be8746d6531cd272f6034 *R/hanr_wavelet.R
 fcc83a2c99f901655a29bbdde09eb218 *R/har_ensemble.R
 a9a0d191a38d0caf00acd572545a4e38 *R/har_eval.R
@@ -47,7 +47,7 @@ aa1dfcee192ebeb5d5dbd74b2b85afd3 *R/hmu_pca.R
 ef91eaf4c36c13835fda6204fb6e79e9 *R/mas.R
 1da1a3890cc23bc582a9358fa9b13037 *R/trans_sax.R
 89a27a83b491458ba40907314fbe7ffa *R/trans_xsax.R
-ee63dc2b61c125247bc1647db56ac278 *README.md
+12d1e322545c68717930c90a518e8114 *README.md
 e9d78ace1ae748a2a4198fce3f72b66d *data/examples_anomalies.RData
 c6021d27064a11ef31bbdf1047260243 *data/examples_changepoints.RData
 237915f5732200af614bbae441149420 *data/examples_harbinger.RData
@@ -76,8 +76,8 @@ e0abdcd2e1ad96e06c0663005bc5e9d4 *man/hanr_fft_sma.Rd
 0e2a07992c533ad8737bc360b7ee366a *man/hanr_garch.Rd
 90a21c6a6787c4d431f510dd9d947dcc *man/hanr_histogram.Rd
 36cba75a6553862f943fe63ffee2eb93 *man/hanr_ml.Rd
-7c1f03e6626d1b8a4d1763354ec98a3a *man/hanr_red.Rd
 854b4ba71edf4f31a149f6faa6922b71 *man/hanr_remd.Rd
+a01ef8b07c89cd5ee568a04c75dcd3c4 *man/hanr_rtad.Rd
 663afcfd7443c1136e1c38f732ae9dce *man/hanr_wavelet.Rd
 12357b86c43159fcd0db23c65d993cbc *man/har_ensemble.Rd
 fb0f167dd030da18ab4d28c9d65256d7 *man/har_eval.Rd
