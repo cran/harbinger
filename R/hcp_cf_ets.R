@@ -1,29 +1,33 @@
-#'@title Change Finder using ETS
-#'@description Change-point detection is related to event/trend change detection. Change Finder ETS detects change points based on deviations relative to trend component (T), a seasonal component (S), and an error term (E) model <doi:10.1109/TKDE.2006.1599387>.
-#'It wraps the ETS model presented in the forecast library.
-#'@param sw_size Sliding window size
-#'@return `hcp_cf_ets` object
-#'@examples
-#'library(daltoolbox)
+#' @title Change Finder using ETS
+#' @description
+#' Change-point detection by modeling residual deviations with ETS and applying
+#' a second-stage smoothing and thresholding, inspired by ChangeFinder
+#' <doi:10.1109/TKDE.2006.1599387>. Wraps ETS from the `forecast` package.
 #'
-#'#loading the example database
-#'data(examples_changepoints)
+#' @param sw_size Integer. Sliding window size for smoothing/statistics.
+#' @return `hcp_cf_ets` object.
 #'
-#'#Using simple example
-#'dataset <- examples_changepoints$simple
-#'head(dataset)
+#' @examples
+#' library(daltoolbox)
 #'
-#'# setting up change point method
-#'model <- hcp_cf_ets()
+#' # Load change-point example data
+#' data(examples_changepoints)
 #'
-#'# fitting the model
-#'model <- fit(model, dataset$serie)
+#' # Use a simple example
+#' dataset <- examples_changepoints$simple
+#' head(dataset)
 #'
-# making detection using hanr_ml
-#'detection <- detect(model, dataset$serie)
+#' # Configure ChangeFinder-ETS detector
+#' model <- hcp_cf_ets()
 #'
-#'# filtering detected events
-#'print(detection[(detection$event),])
+#' # Fit the model
+#' model <- fit(model, dataset$serie)
+#'
+#' # Run detection
+#' detection <- detect(model, dataset$serie)
+#'
+#' # Show detected change points
+#' print(detection[(detection$event),])
 #'
 #'@export
 hcp_cf_ets <- function(sw_size = 7) {
@@ -40,13 +44,15 @@ hcp_cf_ets <- function(sw_size = 7) {
 #'@importFrom forecast ets
 #'@exportS3Method detect hcp_cf_ets
 detect.hcp_cf_ets <- function(obj, serie, ...) {
+  # Normalize indexing and omit NAs
   obj <- obj$har_store_refs(obj, serie)
 
-  #Adjusting a model to the entire series
+  # Adjust ETS to the entire series
   model <- forecast::ets(stats::ts(obj$serie))
 
   res <- stats::residuals(model)
 
+  # Distance and outlier detection on residuals
   res <- obj$har_distance(res)
   anomalies <- obj$har_outliers(res)
 
@@ -56,7 +62,7 @@ detect.hcp_cf_ets <- function(obj, serie, ...) {
 
   y <- mas(res, obj$sw_size)
 
-  #Adjusting to the entire series
+  # Adjust ETS to the smoothed residual signal
   M2 <- forecast::ets(ts(y))
 
   #Adjustment error on the whole window
@@ -68,6 +74,7 @@ detect.hcp_cf_ets <- function(obj, serie, ...) {
   cp[1:obj$sw_size] <- FALSE
   cp <- c(rep(FALSE, length(res)-length(u)), cp)
 
+  # Restore anomalies and change points to original indexing
   detection <- obj$har_restore_refs(obj, anomalies = anomalies, change_points = cp, res = res)
 
   return(detection)

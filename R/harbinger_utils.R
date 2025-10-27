@@ -3,6 +3,7 @@ is_matrix_or_df <- function(obj) {
 }
 
 har_distance_l1 <- function(values) {
+  # L1 aggregation of absolute values; rows are summed for matrices/data.frames
   values <- abs(values)
   if (is_matrix_or_df(values))
     values <-rowSums(values)
@@ -10,6 +11,7 @@ har_distance_l1 <- function(values) {
 }
 
 har_distance_l2 <- function(values) {
+  # L2 aggregation of squared values; rows are summed for matrices/data.frames
   values <- values^2
   if (is_matrix_or_df(values))
     values <-rowSums(values)
@@ -17,6 +19,7 @@ har_distance_l2 <- function(values) {
 }
 
 har_outliers_boxplot <- function(res){
+  # Boxplot/IQR rule: flags outside [Q1-1.5*IQR, Q3+1.5*IQR]
   org = length(res)
   cond <- rep(FALSE, org)
   q <- stats::quantile(res, na.rm=TRUE)
@@ -30,6 +33,7 @@ har_outliers_boxplot <- function(res){
 }
 
 har_outliers_gaussian <- function(res){
+  # 3-sigma rule under Gaussian assumption
   thresholdSup <- mean(res) + 3*sd(res)
   thresholdInf <- mean(res) - 3*sd(res)
   index <- which(res > thresholdSup | res < thresholdInf)
@@ -39,6 +43,7 @@ har_outliers_gaussian <- function(res){
 }
 
 har_outliers_ratio <- function(res){
+  # Ratio-based thresholding emphasizing relative deviation
   ratio <- 1 - res / max(res)
   thresholdSup <- mean(ratio) + 3*sd(ratio)
   thresholdSup <- (thresholdSup - 1) * max(res)
@@ -51,6 +56,7 @@ har_outliers_ratio <- function(res){
 }
 
 har_outliers_checks_firstgroup <- function(outliers, values) {
+  # For contiguous anomaly runs, keep only the first index of each run
   threshold <- attr(outliers, "threshold")
   values <- abs(values)
   if (is_matrix_or_df(values))
@@ -69,6 +75,7 @@ har_outliers_checks_firstgroup <- function(outliers, values) {
 }
 
 har_outliers_checks_highgroup <- function(outliers, values) {
+  # For contiguous anomaly runs, keep the index with highest magnitude
   threshold <- attr(outliers, "threshold")
   values <- abs(values)
   if (is_matrix_or_df(values))
@@ -89,6 +96,7 @@ har_outliers_checks_highgroup <- function(outliers, values) {
 
 
 har_fuzzify_detections_triangle <- function(value, tolerance) {
+  # Triangular fuzzification: spreads detection weight within a tolerance window
   type <- attr(value, "type")
   value <- as.double(value)
   if (!tolerance) {
@@ -118,15 +126,46 @@ har_fuzzify_detections_triangle <- function(value, tolerance) {
   return(value)
 }
 
-#'@title Harbinger Utils
-#'@description Utility class that contains major distance measures,
-#'threshold limits, and outliers grouping functions
-#'@return Harbinger Utils
-#'@examples
-#'# See ?hanc_ml for an example of anomaly detection using machine learning classification
-#'@importFrom daltoolbox dal_base
-#'@importFrom stats quantile
-#'@export
+#' @title Harbinger Utilities
+#' @description
+#' Utility object that groups common distance measures, threshold heuristics,
+#' and outlier grouping rules used by Harbinger detectors.
+#'
+#' @details
+#' Provided helpers include:
+#' - L1 and L2 distance aggregations over vectors or rows of matrices/data frames.
+#' - Thresholding heuristics: boxplot-based (IQR), Gaussian 3-sigma, and a ratio-based rule.
+#' - Grouping strategies for contiguous outliers: keep first index or keep highest-magnitude index.
+#' - Optional fuzzification over detections to propagate influence within a tolerance window.
+#'
+#' These utilities centralize common tasks and ensure consistent behavior across detectors.
+#'
+#' @return A `harutils` object exposing the helper functions.
+#'
+#' @examples
+#' # Basic usage of utilities
+#' utils <- harutils()
+#'
+#' # Compute L2 distance on residuals
+#' res <- c(0.1, -0.5, 1.2, -0.3)
+#' d2 <- utils$har_distance_l2(res)
+#' print(d2)
+#'
+#' # Apply 3-sigma outlier rule and keep only first index of contiguous runs
+#' idx <- utils$har_outliers_gaussian(d2)
+#' flags <- utils$har_outliers_checks_firstgroup(idx, d2)
+#' print(which(flags))
+#'
+#' @references
+#' - Tukey JW (1977). Exploratory Data Analysis. Addison-Wesley. (boxplot/IQR heuristic)
+#' - Shewhart WA (1931). Economic Control of Quality of Manufactured Product. D. Van Nostrand. (three-sigma rule)
+#' - Silva, E. P., Balbi, H., Pacitti, E., Porto, F., Santos, J., Ogasawara, E. Cutoff
+#'   Frequency Adjustment for FFT-Based Anomaly Detectors. In: Simpósio Brasileiro de
+#'   Banco de Dados (SBBD). SBC, 14 Oct. 2024. doi:10.5753/sbbd.2024.243319
+#'
+#' @importFrom daltoolbox dal_base
+#' @importFrom stats quantile
+#' @export
 harutils <- function() {
   obj <- dal_base()
   class(obj) <- append("harutils", class(obj))

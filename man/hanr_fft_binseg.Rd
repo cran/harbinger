@@ -27,22 +27,32 @@ This function is part of the HARBINGER framework and returns an object of class 
 \examples{
 library(daltoolbox)
 
-#loading the example database
+# Load anomaly example data
 data(examples_anomalies)
 
-#Using simple example
+# Use a simple example
 dataset <- examples_anomalies$simple
 head(dataset)
 
-# setting up time series fft detector
+# Configure FFT+BinSeg detector
 model <- hanr_fft_binseg()
 
-# fitting the model
+# Fit the model
 model <- fit(model, dataset$serie)
 
+# Run detection
 detection <- detect(model, dataset$serie)
 
-# filtering detected events
-print(detection[(detection$event),])
+# Inspect detected anomalies
+print(detection[detection$event, ])
 
+
+}
+\references{
+\itemize{
+\item Sobrinho, E. P., Souza, J., Lima, J., Giusti, L., Bezerra, E., Coutinho, R., Baroni, L.,
+Pacitti, E., Porto, F., Belloze, K., Ogasawara, E. Fine-Tuning Detection Criteria for
+Enhancing Anomaly Detection in Time Series. In: Simpósio Brasileiro de Banco de Dados
+(SBBD). SBC, 29 Sep. 2025. doi:10.5753/sbbd.2025.247063
+}
 }

@@ -11,24 +11,28 @@
 #'library(daltoolbox)
 #'library(zoo)
 #'
-#'#loading the example database
-#'data(examples_anomalies)
+#' # Load anomaly example data
+#' data(examples_anomalies)
 #'
-#'#Using simple example
-#'dataset <- examples_anomalies$simple
-#'head(dataset)
+#' # Use a simple example
+#' dataset <- examples_anomalies$simple
+#' head(dataset)
 #'
-#'# setting up time series emd detector
-#'model <- hanr_rtad()
+#' # Configure RTAD detector
+#' model <- hanr_rtad()
 #'
-#'# fitting the model
-#'model <- fit(model, dataset$serie)
+#' # Fit the model
+#' model <- fit(model, dataset$serie)
 #'
-# making detection
-#'detection <- detect(model, dataset$serie)
+#' # Run detection
+#' detection <- detect(model, dataset$serie)
 #'
-#'# filtering detected events
-#'print(detection[(detection$event),])
+#' # Show detected events
+#' print(detection[(detection$event),])
+#'
+#' @references
+#' - Ogasawara, E., Salles, R., Porto, F., Pacitti, E. Event Detection in Time Series. 1st ed.
+#'   Cham: Springer Nature Switzerland, 2025. doi:10.1007/978-3-031-75941-3
 #'
 #'@export
 hanr_rtad <- function(sw_size = 30, noise = 0.001, trials = 5, sigma = sd) {
@@ -76,7 +80,7 @@ detect.hanr_rtad <- function(obj, serie, ...) {
   id <- 1:length(obj$serie)
   san_size <-  length(obj$serie)
 
-  ## calculate IMFs
+  ## calculate IMFs (CEEMD decomposition)
   suppressWarnings(ceemd.result <- hht::CEEMD(obj$serie, id, verbose = FALSE, obj$noise, obj$trials))
 
   model_an <- ceemd.result
@@ -84,13 +88,13 @@ detect.hanr_rtad <- function(obj, serie, ...) {
   if (model_an$nimf < 4){
     soma_an <- obj$serie - model_an$residue
   }else{
-    ## calculate roughness for each imf
+    ## calculate roughness for each IMF
     vec <- vector()
     for (n in 1:model_an$nimf){
       vec[n] <- fc_rug(model_an[["imf"]][,n])
     }
 
-    ## Maximum curvature
+    ## Maximum curvature to select split index
     res <- daltoolbox::transform(daltoolbox::fit_curvature_max(), vec)
     div <- res$x
 
@@ -103,7 +107,7 @@ detect.hanr_rtad <- function(obj, serie, ...) {
   diff_soma[1] <- diff_soma[2]
 
 
-  ## dtrend
+  ## detrend using CEEMD residue
   isEmpty <- function(x) {
     return(length(x)==0)
   }
@@ -129,4 +133,5 @@ detect.hanr_rtad <- function(obj, serie, ...) {
 
   return(detection)
 }
+
 

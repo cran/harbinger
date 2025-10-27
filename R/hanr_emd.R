@@ -1,32 +1,37 @@
-#'@title Anomaly detector using EMD
-#'@description Anomaly detection using EMD
-#'The EMD model adjusts to the time series. Observations distant from the model are labeled as anomalies.
-#'It wraps the EMD model presented in the hht library.
-#'@param noise nosie
-#'@param trials trials
-#'@return `hanr_emd` object
+#' @title Anomaly detector using EMD
+#' @description
+#' Empirical Mode Decomposition (CEEMD) to extract intrinsic mode functions and
+#' flag anomalies from high-frequency components. Wraps `hht::CEEMD`.
 #'
-#'@examples
-#'library(daltoolbox)
+#' @param noise Numeric. Noise amplitude for CEEMD.
+#' @param trials Integer. Number of CEEMD trials.
+#' @return `hanr_emd` object
 #'
-#'#loading the example database
-#'data(examples_anomalies)
+#' @examples
+#' library(daltoolbox)
 #'
-#'#Using simple example
-#'dataset <- examples_anomalies$simple
-#'head(dataset)
+#' # Load anomaly example data
+#' data(examples_anomalies)
 #'
-#'# setting up time series emd detector
-#'model <- hanr_emd()
+#' # Use a simple example
+#' dataset <- examples_anomalies$simple
+#' head(dataset)
 #'
-#'# fitting the model
-#'model <- fit(model, dataset$serie)
+#' # Configure EMD-based anomaly detector
+#' model <- hanr_emd()
 #'
-# making detection
-#'detection <- detect(model, dataset$serie)
+#' # Fit the model
+#' model <- fit(model, dataset$serie)
 #'
-#'# filtering detected events
-#'print(detection[(detection$event),])
+#' # Run detection
+#' detection <- detect(model, dataset$serie)
+#'
+#' # Show detected anomalies
+#' print(detection[(detection$event),])
+#'
+#' @references
+#' - Huang NE, et al. (1998). The empirical mode decomposition and the Hilbert spectrum
+#'   for nonlinear and non-stationary time series analysis. Proc. Royal Society A.
 #'
 #'@export
 hanr_emd <- function(noise = 0.1, trials = 5) {
@@ -46,22 +51,28 @@ hanr_emd <- function(noise = 0.1, trials = 5) {
 #'@importFrom hht CEEMD
 #'@exportS3Method detect hanr_emd
 detect.hanr_emd <- function(obj, serie, ...) {
+  # Validate input
   if(is.null(serie)) stop("No data was provided for computation", call. = FALSE)
 
+  # Normalize indexing and omit NAs
   obj <- obj$har_store_refs(obj, serie)
 
   id <- 1:length(obj$serie)
 
+  # CEEMD decomposition
   suppressWarnings(ceemd.result <- hht::CEEMD(obj$serie, id, verbose = FALSE, obj$noise, obj$trials))
 
   obj$model <- ceemd.result
 
+  # Use the highest-frequency IMF as anomaly signal
   sum_high_freq <- obj$model[["imf"]][,1]
 
+  # Distance and outlier detection on high-frequency component
   res <- obj$har_distance(sum_high_freq)
   anomalies <- obj$har_outliers(res)
   anomalies <- obj$har_outliers_check(anomalies, res)
 
+  # Restore detections to original indexing
   detection <- obj$har_restore_refs(obj, anomalies = anomalies, res = res)
 
   return(detection)
