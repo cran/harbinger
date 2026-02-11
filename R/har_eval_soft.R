@@ -1,4 +1,4 @@
-#' @title Evaluation of event detection (SoftED)
+﻿#' @title Evaluation of event detection (SoftED)
 #' @description Soft evaluation of event detection using SoftED <doi:10.48550/arXiv.2304.00439>.
 #' @param sw_size Integer. Tolerance window size for soft matching.
 #' @return `har_eval_soft` object
@@ -52,6 +52,27 @@ har_eval_soft <- function(sw_size = 15) {
 #'@exportS3Method evaluate har_eval_soft
 evaluate.har_eval_soft <- function(obj, detection, event, ...) {
   soft_scores <- function(detection, event, k){
+    detection_score <- function(d, e, k) {
+      pmax(pmin((d - (e - k)) / k, ((e + k) - d) / k), 0)
+    }
+
+    complex_cases_association <- function(D_mini, E_mini, k) {
+      n <- length(D_mini)
+      m <- length(E_mini)
+
+      Mu <- matrix(NA, nrow = n, ncol = m)
+      for (j in 1:m) {
+        for (i in 1:n) {
+          Mu[i, j] <- detection_score(D_mini[i], E_mini[j], k)
+        }
+      }
+
+      associationMatrix <- RcppHungarian::HungarianSolver(-1 * Mu)
+      scores <- Mu[associationMatrix$pairs]
+      return(scores)
+    }
+    # --- end of internal functions ---
+
     # detection and event are boolean arrays
     D <- which(detection)
     n <- length(D)
@@ -95,8 +116,6 @@ evaluate.har_eval_soft <- function(obj, detection, event, ...) {
 
     S_d <- rep(0, length(D))
     S_d_counter <- 1
-    mu <- function(j,i,E,D,k) max(min( (D[i]-(E[j]-k))/k, ((E[j]+k)-D[i])/k ), 0)
-    mu_simples <- function(d,e,k) max(min( (d-(e-k))/k, ((e+k)-d)/k ), 0)
 
     for (idx in seq_along(groups)) {
       D_mini <- groups[[idx]]$D_mini
@@ -105,23 +124,23 @@ evaluate.har_eval_soft <- function(obj, detection, event, ...) {
       n <- length(D_mini)
       m <- length(E_mini)
 
-      # if n = 0, nothing to do
-      # if m = 0, this will never happen
       if (n==1 && m==1) # Direct association
       {
-        S_d[S_d_counter] <- mu_simples(D_mini[1],E_mini[1],k)
+        S_d[S_d_counter] <- detection_score(D_mini[1],E_mini[1],k)
         S_d_counter <- S_d_counter+1
       }
-      else if (n >= 1 && m >= 1) # covers n=1 m>1, n>1 m=1, n>1 m>1
-      {
-        Mu <- matrix(NA, nrow = n, ncol = m)
-        for (j in 1:m) {
-          for (i in 1:n) {
-            Mu[i, j] <- mu(j, i, E_mini, D_mini, k)
-          }
-        }
-        associationMatrix <- RcppHungarian::HungarianSolver(-1*Mu);
-        scores <- Mu[associationMatrix$pairs]
+      else if (n==1 && m>1) { # one D to multiple E -> take the max
+        valores <- detection_score(D_mini[1], E_mini, k)
+        S_d[S_d_counter] <- max(valores)
+        S_d_counter <- S_d_counter+1
+      }
+      else if (n>1 && m==1) { # multiple D to one E -> take the max
+        valores <- detection_score(D_mini, E_mini[1], k)
+        S_d[S_d_counter] <- max(valores)
+        S_d_counter <- S_d_counter+1
+      }
+      else if (n > 1 && m > 1) {
+        scores <- complex_cases_association(D_mini, E_mini, k)
         S_d[S_d_counter:(S_d_counter + length(scores) - 1)] <- scores
         S_d_counter <- S_d_counter + length(scores)
       }
@@ -175,3 +194,6 @@ evaluate.har_eval_soft <- function(obj, detection, event, ...) {
 
   return(s_metrics)
 }
+
+
+
