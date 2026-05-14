@@ -40,7 +40,7 @@ hanr_emd <- function(noise = 0.1, trials = 5) {
   obj$trials <- trials
 
   hutils <- harutils()
-  obj$har_outliers_check <- hutils$har_outliers_checks_highgroup
+  obj$har_outliers_check <- hutils$har_candidate_selection_highgroup
 
   class(obj) <- append("hanr_emd", class(obj))
   return(obj)
@@ -70,7 +70,7 @@ detect.hanr_emd <- function(obj, serie, ...) {
   # Distance and outlier detection on high-frequency component
   res <- obj$har_distance(sum_high_freq)
   anomalies <- obj$har_outliers(res)
-  anomalies <- obj$har_outliers_check(anomalies, res)
+  anomalies <- obj$har_outliers_check(anomalies, res, obj$serie)
 
   # Restore detections to original indexing
   detection <- obj$har_restore_refs(obj, anomalies = anomalies, res = res)

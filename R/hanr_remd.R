@@ -41,8 +41,8 @@ hanr_remd <- function(noise = 0.1, trials = 5) {
   class(obj) <- append("hanr_remd", class(obj))
 
   hutils <- harutils()
-  obj$har_distance <- hutils$har_distance_l1
-  obj$har_outliers <- hutils$har_outliers_ratio
+  obj$har_distance <- hutils$har_deviation_l1
+  obj$har_outliers <- hutils$har_filter_ratio
 
   return(obj)
 }
@@ -108,7 +108,7 @@ detect.hanr_remd <- function(obj, serie, ...) {
   # Calculation of inverse probability
   res <- obj$har_distance(adjust - sum_high_freq)
   anomalies <- obj$har_outliers(res)
-  anomalies <- obj$har_outliers_check(anomalies, res)
+  anomalies <- obj$har_outliers_check(anomalies, res, obj$serie)
 
   # Restore detections to original indexing
   detection <- obj$har_restore_refs(obj, anomalies = anomalies, res = res)

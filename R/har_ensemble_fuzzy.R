@@ -15,7 +15,11 @@
 #' data(examples_changepoints)
 #' dataset <- examples_changepoints$simple
 #'
-#' model <- har_ensemble_fuzzy(hcp_amoc(), hcp_pelt(), hcp_cf_lr())
+#' model <- har_ensemble_fuzzy(
+#'   hcp_scp(sw = 30),
+#'   hcp_chow(),
+#'   hcp_cf_arima(sw_size = 10)
+#' )
 #' model <- fit(model, dataset$serie)
 #' detection <- detect(model, dataset$serie, time_tolerance = 8, use_nms = TRUE)
 #' print(detection[detection$event, ])
@@ -38,8 +42,8 @@ har_ensemble_fuzzy <- function(...) {
   obj$models <- Map(function(mod, nm) list(model = mod, name = nm), args, arg_names)
   names(obj$models) <- arg_names
   hutils <- harutils()
-  obj$har_outliers <- hutils$har_outliers_none
-  obj$har_outliers_check <- hutils$har_outliers_checks_highgroup
+  obj$har_outliers <- hutils$har_filter_none
+  obj$har_outliers_check <- hutils$har_candidate_selection_highgroup
   obj$har_fuzzify_detections <- hutils$har_fuzzify_detections_triangle
   obj$detection <- list(
     threshold = 0.5,
