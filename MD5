@@ -1,4 +1,4 @@
-58004304fe17fad5c17c6d2632b80469 *DESCRIPTION
+6e1722c73c749ee04f8db0fbe1fb065f *DESCRIPTION
 5da8984717eda274a8be29b2b5fb6f5b *LICENSE
 fc2b6a46c3b8dc6e56f9269ab7f87656 *NAMESPACE
 f0380e634b528ae9387689fdac429d75 *R/data.R
@@ -18,8 +18,8 @@ aabde220409ff7d79e83c47661633bb6 *R/hanr_fft_binseg_cusum.R
 ebdf7fcb6b8d01a7aab9c611224f0ac0 *R/hanr_fft_sma.R
 2bfb06f30df4a3f5fbec570c8b246e7d *R/hanr_garch.R
 c033aa67a79a7d7de248cb52f734665e *R/hanr_hist.R
-419039f6eeb1c256b2222502ace5f285 *R/hanr_ml.R
-609def795c80399c56aacb23588e38f3 *R/hanr_remd.R
+aaebaa8942e958ae6d663fe3fdb6c440 *R/hanr_ml.R
+56661873e9a4de51115df9c342069abc *R/hanr_remd.R
 6b859884b42ab538dc9d14e8f80e333b *R/hanr_rtad.R
 2c91b61804eb6c3dbee65abf83666d2a *R/hanr_wavelet.R
 b52f7952621e63bf929bf5dc883117ed *R/har_ensemble.R
@@ -47,7 +47,7 @@ a783ff6b8d74aa6b30ce1e5e6b178aed *R/hcp_kswin.R
 f5886fb67bcfd3fabcd71fc2a0f76e85 *R/hcp_page_hinkley.R
 0ec863390a1fe6b1dd066f542edd994c *R/hcp_pelt.R
 bd5c097b88d4e74b4881ddfd72865c29 *R/hcp_scp.R
-63c538b0e599a98dc3c590198d604959 *R/hcp_waypoint.R
+f615da456896e13d9dbe9dc61c582385 *R/hcp_waypoint.R
 10268dc1c1e232f16bc2c852149c9d63 *R/hdis_mp.R
 efe48d0433e34cbda2186fc12df341ee *R/hdis_sax.R
 ca0901b6efc8cd30206cb55c092d1e96 *R/hmo_mp.R
@@ -120,8 +120,8 @@ a12e7324b1a09d679c072693da582c1b *man/hanr_fft_binseg_cusum.Rd
 ee1900b8f8891251e730a5202c3928ca *man/hanr_fft_sma.Rd
 0c9c6456b65b4acb51950cb80aa22967 *man/hanr_garch.Rd
 653f00736baf0c890132bd6692b979a0 *man/hanr_histogram.Rd
-79fc953f85380581ebc09b13eb8e170e *man/hanr_ml.Rd
-14435327659237fe378e06113d502f9d *man/hanr_remd.Rd
+9a3274613532cef9b80cbc5ba19ff9e0 *man/hanr_ml.Rd
+0ffcbd0d59eddc9d3ee5105f0e4a6ef3 *man/hanr_remd.Rd
 b4b21c780000d53fd038d84dd1cfc332 *man/hanr_rtad.Rd
 42ded1ad80d9d0d9fa6532853ef4eb57 *man/hanr_wavelet.Rd
 2211737c07cd436b6bb2d27bea41c006 *man/har_ensemble.Rd

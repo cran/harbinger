@@ -1,6 +1,6 @@
 Package: harbinger
 Title: A Unified Time Series Event Detection Framework
-Version: 2.0.747
+Version: 2.0.757
 Author: Eduardo Ogasawara [aut, ths, cre] (ORCID:
     <https://orcid.org/0000-0002-0466-0626>),
   Anthony Heimlich [aut],
@@ -57,6 +57,6 @@ Imports: tspredit, changepoint, daltoolbox, forecast, ggplot2, hht,
         stringr, strucchange, tsmp, wavelets, zoo
 Suggests: ocp
 NeedsCompilation: no
-Packaged: 2026-05-14 04:42:14 UTC; gpca
+Packaged: 2026-05-22 11:56:36 UTC; gpca
 Repository: CRAN
-Date/Publication: 2026-05-14 15:00:08 UTC
+Date/Publication: 2026-05-22 12:40:02 UTC
