@@ -56,8 +56,6 @@ S3method(fit,hanr_ml)
 S3method(fit,har_ensemble)
 S3method(fit,har_ensemble_fuzzy)
 S3method(fit,har_online_session)
-S3method(fit,hcp_bocpd)
-S3method(fit,hcp_cf_arima)
 S3method(fit,hcp_joinpoint)
 S3method(fit,hcp_kswin)
 S3method(fit,hcp_page_hinkley)
@@ -110,10 +108,12 @@ export(har_online_incremental)
 export(har_online_refit_full)
 export(har_online_session)
 export(har_plot)
+export(har_simulated_collector)
 export(har_source_callback)
 export(har_source_dataframe)
 export(har_source_kafka)
 export(har_source_simulated)
+export(har_stream_collector)
 export(har_stream_eval)
 export(har_stream_experiment)
 export(harbinger)
@@ -152,56 +152,51 @@ export(trans_xsax)
 import(ggplot2)
 import(patchwork)
 importFrom(RcppHungarian,HungarianSolver)
-importFrom(changepoint,cpt.mean)
-importFrom(changepoint,cpt.meanvar)
-importFrom(changepoint,cpts)
-importFrom(daltoolbox,adjust_data.frame)
-importFrom(daltoolbox,autoenc_base_ed)
-importFrom(daltoolbox,dal_base)
-importFrom(daltoolbox,dal_transform)
-importFrom(daltoolbox,evaluate)
-importFrom(daltoolbox,fit)
-importFrom(daltoolbox,fit_curvature_max)
-importFrom(daltoolbox,fit_curvature_min)
-importFrom(daltoolbox,transform)
-importFrom(dplyr,arrange)
-importFrom(dplyr,desc)
-importFrom(dplyr,group_by)
-importFrom(dplyr,n)
-importFrom(dplyr,select)
-importFrom(dplyr,summarise)
-importFrom(dtwclust,tsclust)
-importFrom(forecast,auto.arima)
-importFrom(forecast,ets)
+importFrom(daltoolbox,
+  adjust_data.frame,
+  autoenc_base_ed,
+  dal_base,
+  dal_transform,
+  evaluate,
+  fit,
+  fit_curvature_max,
+  fit_curvature_min,
+  transform
+)
+importFrom(dplyr,
+  arrange,
+  desc,
+  group_by,
+  n,
+  select,
+  summarise
+)
 importFrom(graphics,hist)
-importFrom(hht,CEEMD)
-importFrom(rugarch,ugarchfit)
-importFrom(rugarch,ugarchspec)
-importFrom(stats,complete.cases)
-importFrom(stats,cor)
-importFrom(stats,ecdf)
-importFrom(stats,fft)
-importFrom(stats,kmeans)
-importFrom(stats,ks.test)
-importFrom(stats,lm)
-importFrom(stats,median)
-importFrom(stats,na.omit)
-importFrom(stats,predict)
-importFrom(stats,princomp)
-importFrom(stats,quantile)
-importFrom(stats,residuals)
-importFrom(stats,sd)
-importFrom(stats,spec.pgram)
-importFrom(stats,ts)
-importFrom(stringr,str_length)
-importFrom(stringr,str_pad)
-importFrom(strucchange,Fstats)
-importFrom(strucchange,breakpoints)
-importFrom(tsmp,find_motif)
-importFrom(tsmp,tsmp)
-importFrom(tspredit,ts_arima)
-importFrom(tspredit,ts_data)
-importFrom(tspredit,ts_norm_gminmax)
-importFrom(tspredit,ts_projection)
-importFrom(wavelets,modwt)
+importFrom(stats,
+  complete.cases,
+  cor,
+  ecdf,
+  fft,
+  kmeans,
+  ks.test,
+  lm,
+  median,
+  na.omit,
+  predict,
+  princomp,
+  quantile,
+  residuals,
+  sd,
+  spec.pgram
+)
+importFrom(stringr,
+  str_length,
+  str_pad
+)
+importFrom(tspredit,
+  ts_arima,
+  ts_data,
+  ts_norm_gminmax,
+  ts_projection
+)
 importFrom(zoo,rollapply)

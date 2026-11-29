@@ -30,6 +30,12 @@
 #' # Inspect detected anomalies
 #' print(detection[detection$event, ])
 #'
+#' @references
+#' - Sobrinho, E. P., Souza, J., Lima, J., Giusti, L., Bezerra, E., Coutinho, R., Baroni, L.,
+#'   Pacitti, E., Porto, F., Belloze, K., Ogasawara, E. Fine-Tuning Detection Criteria for
+#'   Enhancing Anomaly Detection in Time Series. In: Simposio Brasileiro de Banco de Dados
+#'   (SBBD). SBC, 29 Sep. 2025. doi:10.5753/sbbd.2025.247063
+#'
 #'@export
 hanr_fft_amoc_cusum <- function() {
   obj <- harbinger()
@@ -41,17 +47,13 @@ hanr_fft_amoc_cusum <- function() {
 
 #'@importFrom stats fft
 #'@importFrom stats sd
-#'@importFrom changepoint cpt.mean
-#'@importFrom changepoint cpts
 #'@exportS3Method detect hanr_fft_amoc_cusum
 detect.hanr_fft_amoc_cusum <- function(obj, serie, ...) {
   compute_cut_index <- function(freqs) {
     cusum_valores <- base::cumsum(freqs)
-    resultado_cpt <- changepoint::cpt.mean(cusum_valores, method="AMOC")
-    i <- length(changepoint::cpts(resultado_cpt))
-    cutindex <- changepoint::cpts(resultado_cpt)[i]
-
-    return(cutindex)
+    cpts <- .har_cpt_amoc(cusum_valores, cost = "mean", min_size = 1L)
+    if (length(cpts) == 0L) return(1L)
+    cpts[length(cpts)]
   }
 
   if(is.null(serie)) stop("No data was provided for computation", call. = FALSE)

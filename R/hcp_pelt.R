@@ -1,8 +1,7 @@
 #' @title Pruned Exact Linear Time (PELT)
 #' @description
-#' Multiple change-point detection using the PELT algorithm for mean/variance
-#' with a linear-time cost under suitable penalty choices. This function wraps
-#' the PELT implementation in the `changepoint` package.
+#' Multiple change-point detection using the PELT algorithm for Gaussian
+#' mean/variance with Liu-Wu-Zidek (LWZ) penalty.
 #'
 #' @details
 #' PELT performs optimal partitioning while pruning candidate change-point
@@ -43,7 +42,6 @@ hcp_pelt <- function() {
   return(obj)
 }
 
-#' @importFrom changepoint cpt.meanvar
 #' @exportS3Method detect hcp_pelt
 detect.hcp_pelt <- function(obj, serie, ...) {
   # Validate input
@@ -52,14 +50,13 @@ detect.hcp_pelt <- function(obj, serie, ...) {
   # Normalize indexing and omit NAs
   obj <- obj$har_store_refs(obj, serie)
 
-  # Run PELT on mean/variance
-  cpt_result <- cpt.meanvar(obj$serie, method = "PELT", test.stat = "Normal", pen.value = "MBIC")
+  # Run native PELT on mean/variance (LWZ penalty, min_size = 5)
+  bkps <- .har_cpt_pelt(obj$serie, cost = "meanvar", min_size = 5L)
 
   # Convert breakpoints to boolean vector
   cp <- rep(FALSE, length(obj$serie))
-  n <- length(cpt_result@cpts)
-  if (n > 1)
-    cp[cpt_result@cpts[1:(n-1)]] <- TRUE
+  if (length(bkps) > 0L)
+    cp[bkps] <- TRUE
 
   # Restore to original indexing
   detection <- obj$har_restore_refs(obj, change_points = cp)

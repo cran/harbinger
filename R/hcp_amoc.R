@@ -1,8 +1,7 @@
 #' @title At Most One Change (AMOC)
 #' @description
 #' Change-point detection method focusing on identifying at most one change in
-#' mean and/or variance. This is a wrapper around the AMOC implementation from
-#' the `changepoint` package.
+#' mean and/or variance via exact single-split Gaussian profile log-likelihood.
 #'
 #' @details
 #' AMOC detects a single most significant change point under a cost function
@@ -44,7 +43,6 @@ hcp_amoc <- function() {
   return(obj)
 }
 
-#' @importFrom changepoint cpt.meanvar
 #' @exportS3Method detect hcp_amoc
 detect.hcp_amoc <- function(obj, serie, ...) {
   # Validate input
@@ -53,14 +51,13 @@ detect.hcp_amoc <- function(obj, serie, ...) {
   # Normalize indexing and omit NAs
   obj <- obj$har_store_refs(obj, serie)
 
-  # Run AMOC on mean/variance
-  cpt_result <- changepoint::cpt.meanvar(obj$serie, method = "AMOC", penalty="MBIC", test.stat="Normal")
+  # Run native AMOC on mean/variance
+  bkps <- .har_cpt_amoc(obj$serie, cost = "meanvar", min_size = 2L)
 
   # Convert breakpoints to boolean vector
   cp <- rep(FALSE, length(obj$serie))
-  n <- length(cpt_result@cpts)
-  if (n > 1)
-    cp[cpt_result@cpts[1:(n-1)]] <- TRUE
+  if (length(bkps) > 0L)
+    cp[bkps] <- TRUE
 
   # Restore to original indexing
   detection <- obj$har_restore_refs(obj, change_points = cp)
